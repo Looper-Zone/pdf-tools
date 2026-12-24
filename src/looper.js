@@ -1,5 +1,5 @@
 /* Looper Zone shared frame v1: storage, themes, cat banner, tabs, settings, backup, sheets.
-   APP.tabs: id:[title, line under it, view function, true for a page with a back button]. Load after cat.js and icons.js. The app file then defines: APP, EMPTY(), clean(o), alarms(), and calls boot(). */
+   APP.tabs: id:[title, line under it, view function, true for a page with a back button]. Load after cat.js, icons.js and when.js. The app file then defines: APP, EMPTY(), clean(o), alarms(), and calls boot(). */
 const $=s=>document.querySelector(s),SITE='https://looper-zone.github.io/',app=window.Android,view=$('#view'),dlg=$('#dlg');
 const D=['S','M','T','W','T','F','S'],DN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],M=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -47,7 +47,7 @@ function vSettings(){const m=APP.remind;return`<h2 class="sec">Theme</h2><div cl
   <h2 class="sec">Look</h2><div class="lz-seg">${[['light','Light'],['dark','Dark'],['auto','Same as phone']].map(([k,l])=>`<button data-look="${k}" aria-pressed="${k===S.set.look}">${l}</button>`).join('')}</div>
   <h2 class="sec">Your cat</h2><label class="lz-card set"><span style="flex:none">Name</span><input class="lz-input" id="cn" maxlength="14" value="${esc(S.set.cat)}" autocomplete="off"></label>
   <label class="lz-card set"><span>Show the cat</span><input type="checkbox" class="lz-switch" id="cs" ${S.set.show?'checked':''}></label>
-  ${m?`<h2 class="sec">Reminders</h2><label class="lz-card set"><span>${m[0]}<small>${m[1]}</small></span><input type="checkbox" class="lz-switch" id="eo" ${S.set.eve?'checked':''}></label><label class="lz-card set" ${S.set.eve?'':'hidden'} id="ew"><span style="flex:none">Time</span><input class="lz-input" id="et" type="time" value="${S.set.eve||m[2]}"></label>${NOTE}`:''}
+  ${m?`<h2 class="sec">Reminders</h2><label class="lz-card set"><span>${m[0]}<small>${m[1]}</small></span><input type="checkbox" class="lz-switch" id="eo" ${S.set.eve?'checked':''}></label><label class="lz-card set" ${S.set.eve?'':'hidden'} id="ew"><span style="flex:none">Time</span>${WHEN.time('et',S.set.eve||m[2],m[0])}</label>${NOTE}`:''}
   ${APP.backup===false?'':`<h2 class="sec">Backup</h2><p class="note" style="margin:0 2px 10px">Your data stays only on this phone. Save a backup before you change phones. Restoring replaces everything now in the app.</p><div class="act"><button class="lz-btn main" id="bs">Save backup</button><button class="lz-btn" id="br">Restore</button></div>`}
   <h2 class="sec">About</h2><div class="lz-card set" style="cursor:default">${LOGO}<span>Made by Looper Zone<small>Free, no ads, no login. Version ${APP.version}</small></span></div><a class="lz-card set site" href="${SITE}" ${app?'':'target="_blank" rel="noopener"'}><span>More free apps<small>${SITE.replace(/^https:\/\/|\/$/g,'')}</small></span>${ic('M7 17L17 7M9 7h8v8')}</a>${APP.about||''}`}
 function bindSettings(){
@@ -69,7 +69,7 @@ view.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
   else if(APP.click)APP.click(d,b)});
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;b.id==='new'?APP.add():go(b.dataset.tab)};
 $('#menu').onclick=()=>go('settings');$('#back').onclick=()=>{lzBack();scrollTo(0,0)};
-window.lzBack=()=>{if(dlg.open){closeD();return true}if(APP.back&&APP.back())return true;if(tab==='settings'){tab=prev;render();return true}const f=Object.keys(APP.tabs)[0];if(tab!==f){go(f);return true}return false};
+window.lzBack=()=>{if(WHEN.close())return true;if(dlg.open){closeD();return true}if(APP.back&&APP.back())return true;if(tab==='settings'){tab=prev;render();return true}const f=Object.keys(APP.tabs)[0];if(tab!==f){go(f);return true}return false};
 document.addEventListener('visibilitychange',()=>{if(document.hidden||seen===today())return;seen=today();if(APP.start)APP.start();save();if(tab!=='settings'&&!dlg.open)render()});
 function boot(){S=EMPTY();try{const r=localStorage.getItem(APP.key);if(r)S=clean(JSON.parse(r))}catch(e){}
   tab=prev=Object.keys(APP.tabs)[0];if(APP.start)APP.start();paint();render();save();
