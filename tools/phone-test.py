@@ -25,7 +25,8 @@ def wait(f, t=20):
 ws = None; N = 0
 def crash(t, v, tb):
     import traceback; traceback.print_exception(t, v, tb)
-    print(sh("logcat -d | grep -iE 'FATAL|AndroidRuntime|chromium|DEBUG  |signal|crash|lowmemory|RenderProcess|Process .* has died|looperzone' | tail -70"), flush=True); shot('crash')
+    l = adb('logcat', '-d').splitlines(); k = [x for x in l if re.search(r'FATAL|AndroidRuntime: |chromium|cr_|F DEBUG|libc  |RenderProcess|has died|Killing|ActivityTaskManager: START|looperzone|lowmemorykiller', x) and 'ziparchive' not in x]
+    print('top', top(), 'lines', len(l)); print('\n'.join(x[:260] for x in k[-90:]), flush=True); shot('crash')
 sys.excepthook = crash
 def attach():
     global ws
