@@ -23,6 +23,10 @@ def wait(f, t=20):
         time.sleep(.5)
     return None
 ws = None; N = 0
+def crash(t, v, tb):
+    import traceback; traceback.print_exception(t, v, tb)
+    print(sh("logcat -d | grep -iE 'FATAL|AndroidRuntime|chromium|DEBUG  |signal|crash|lowmemory|RenderProcess|Process .* has died|looperzone' | tail -70"), flush=True); shot('crash')
+sys.excepthook = crash
 def attach():
     global ws
     pid = wait(lambda: sh(f'pidof {P}').strip()); adb('forward', 'tcp:9222', f'localabstract:webview_devtools_remote_{pid}')
