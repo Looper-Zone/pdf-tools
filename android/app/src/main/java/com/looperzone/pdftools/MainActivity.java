@@ -2,6 +2,7 @@ package com.looperzone.pdftools;
 
 import android.app.Activity;
 import android.content.ClipData;
+import android.content.ComponentName;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
@@ -236,7 +237,7 @@ public class MainActivity extends Activity {
     ClipData c = ClipData.newRawUri("PDF", u.get(0));
     for (int n = 1; n < u.size(); n++) c.addItem(new ClipData.Item(u.get(n)));
     i.setType("application/pdf").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION).setClipData(c);
-    try { startActivity(Intent.createChooser(i, null)); } catch (Exception e) { say("Could not share"); }
+    try { startActivity(Intent.createChooser(i, null).putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, new ComponentName[]{new ComponentName(this, MainActivity.class)})); } catch (Exception e) { say("Could not share"); }
   }
 
   private void say(String m) { Toast.makeText(this, m, Toast.LENGTH_LONG).show(); }

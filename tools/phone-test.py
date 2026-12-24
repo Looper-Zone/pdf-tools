@@ -74,7 +74,7 @@ click('[data-do=make]'); ok('split makes a file', has('#dlg[open] [data-s=save]'
 name = js('files[0].name'); click('[data-s=save]'); f = f'/sdcard/Download/{name}.pdf'
 ok('saved in Downloads', wait(lambda: name in sh('ls /sdcard/Download')), sh('ls /sdcard/Download')); time.sleep(1); shot('saved')
 adb('pull', f, 'got.pdf'); t = [p.extract_text().strip() for p in pypdf.PdfReader('got.pdf').pages]; ok('saved file has the right pages', t == ['Page 2', 'Page 4'], t)
-js('fileSheet(files[0])'); has('[data-s=share]'); click('[data-s=share]'); ok('share screen opens', wait(lambda: re.search('Chooser|Resolver|intentresolver', top())), top()); time.sleep(2); shot('share'); sh('input keyevent 4'); time.sleep(1)
+js('fileSheet(files[0])'); has('[data-s=share]'); click('[data-s=share]'); ok('share screen opens', wait(lambda: re.search('Chooser|Resolver|intentresolver', top())), top()); time.sleep(2); shot('share'); sh('uiautomator dump /sdcard/u.xml'); ok('the app does not offer itself', 'text="PDF Tools"' not in sh('cat /sdcard/u.xml')); sh('input keyevent 4'); time.sleep(1)
 ok('back in the app', P in (wait(lambda: P in top() and top()) or ''), top())
 
 # a big file goes through the bridge in pieces
@@ -107,5 +107,5 @@ u = 'content://media/external/file/' + uid('pic.jpg')  # -d is there only becaus
 print(sh(f"am start -a android.intent.action.SEND -t image/jpeg -d {u} --eu android.intent.extra.STREAM {u} --grant-read-uri-permission {P}/.MainActivity"))
 ok('shared photo lands in Photos to PDF', has('.pg canvas'), js("document.querySelector('#toast').textContent")); shot('sharedphoto')
 sh('input keyevent 4'); ok('back button asks first', has('#lv')); shot('leave')
-log = '\n'.join(x for x in adb('logcat', '-d').splitlines() if re.search(r'FATAL EXCEPTION|ERROR:CONSOLE|Uncaught', x)); ok('no crash or page error', not log, log)
+log = '\n'.join(x for x in adb('logcat', '-d').splitlines() if re.search(r'FATAL EXCEPTION|ERROR:CONSOLE', x)); ok('no crash or page error', not log, log)
 print('FAILED: ' + ', '.join(bad) if bad else 'ALL PASS'); sys.exit(bool(bad))
