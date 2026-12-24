@@ -45,14 +45,21 @@ def pdf(n, name):
     c = canvas.Canvas(name)
     for i in range(n): c.setFont('Helvetica', 40); c.drawString(60, 700, f'Page {i+1}'); c.showPage()
     c.save()
-def scan(d, n): sh(f"content call --method scan_file --uri content://media --arg '/sdcard/{d}/{n}'")
-def uid(name): return wait(lambda: re.search(r'_id=(\d+)', sh(f"content query --uri content://media/external/file --projection _id --where \"_display_name='{name}'\"")).group(1), 60)
+def uid(name):
+    """The phone's own number for a file. Right after a start the phone is still listing its files, so ask again until it is there."""
+    e = time.time() + 150
+    while time.time() < e:
+        for l in sh('content query --uri content://media/external/file --projection _id:_display_name').splitlines():
+            m = re.search(r'_id=(\d+), _display_name=(.*)$', l.strip())
+            if m and m.group(2) == name: return m.group(1)
+        d = 'Download' if name.endswith('.pdf') else 'Pictures'
+        sh(f"am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d 'file:///sdcard/{d}/{name.replace(' ', '%20')}'"); sh('content call --method scan_volume --uri content://media --arg external_primary'); time.sleep(4)
+    raise Exception('not listed: ' + name + sh('ls -la /sdcard/Download /sdcard/Pictures; content query --uri content://media/external/file --projection _id:_display_name')[-900:])
 def has(sel): return wait(lambda: js(f'!!document.querySelector({json.dumps(sel)})'), 30)
 click = lambda sel: js(f'document.querySelector({json.dumps(sel)}).click()')
 
 pdf(5, 'my bill.pdf'); Image.new('RGB', (1600, 1200), 'orange').save('pic.jpg')
-sh('mkdir -p /sdcard/Download /sdcard/Pictures'); adb('push', 'my bill.pdf', '/sdcard/Download/my bill.pdf'); adb('push', 'pic.jpg', '/sdcard/Pictures/pic.jpg')
-wait(lambda: 'pic' in sh('ls /sdcard/Pictures')); scan('Download', 'my bill.pdf'); scan('Pictures', 'pic.jpg'); time.sleep(3); print(sh('content query --uri content://media/external/file --projection _id:_display_name')[:400])
+wait(lambda: 'Download' in sh('ls /sdcard'), 60); sh('mkdir -p /sdcard/Download /sdcard/Pictures'); adb('push', 'my bill.pdf', '/sdcard/Download/my bill.pdf'); adb('push', 'pic.jpg', '/sdcard/Pictures/pic.jpg')
 print(adb('install', '-r', '-g', 'android/app/build/outputs/apk/debug/app-debug.apk')); adb('logcat', '-c')
 perms = sh(f'dumpsys package {P}'); ok('no permissions asked', 'android.permission.INTERNET' not in perms and 'android.permission.CAMERA' not in perms, re.findall(r'android\.permission\.\S+', perms)[:8])
 
