@@ -25,7 +25,7 @@ def wait(f, t=20):
 ws = None; N = 0
 def crash(t, v, tb):
     import traceback; traceback.print_exception(t, v, tb)
-    l = adb('logcat', '-d').splitlines(); k = [x for x in l if re.search(r'FATAL|AndroidRuntime: |chromium|cr_|F DEBUG|libc  |RenderProcess|has died|Killing|ActivityTaskManager: START|looperzone|lowmemorykiller', x) and 'ziparchive' not in x]
+    l = adb('logcat', '-d').splitlines(); k = [x for x in l if re.search(r'FATAL|AndroidRuntime: |chromium|cr_|F DEBUG|libc  |RenderProcess|has died|Killing|ActivityTaskManager: START|looperzone|lowmemorykiller', x) and not re.search('ziparchive|AppsFilter|ImeTracker|WindowManager', x)]
     print('top', top(), 'lines', len(l)); print('\n'.join(x[:260] for x in k[-90:]), flush=True); shot('crash')
 sys.excepthook = crash
 def attach():
@@ -60,6 +60,8 @@ def has(sel): return wait(lambda: js(f'!!document.querySelector({json.dumps(sel)
 click = lambda sel: js(f'document.querySelector({json.dumps(sel)}).click()')
 
 pdf(5, 'my bill.pdf'); Image.new('RGB', (1600, 1200), 'orange').save('pic.jpg')
+# Google Play services updates itself on a fresh emulator and takes every open app down with it
+print(sh('pm disable-user --user 0 com.google.android.gms; pm disable-user --user 0 com.android.vending')); time.sleep(5)
 wait(lambda: 'Download' in sh('ls /sdcard'), 60); sh('mkdir -p /sdcard/Download /sdcard/Pictures'); adb('push', 'my bill.pdf', '/sdcard/Download/my bill.pdf'); adb('push', 'pic.jpg', '/sdcard/Pictures/pic.jpg')
 print(adb('install', '-r', '-g', 'android/app/build/outputs/apk/debug/app-debug.apk')); adb('logcat', '-c')
 perms = sh(f'dumpsys package {P}'); ok('no permissions asked', 'android.permission.INTERNET' not in perms and 'android.permission.CAMERA' not in perms, re.findall(r'android\.permission\.\S+', perms)[:8])
