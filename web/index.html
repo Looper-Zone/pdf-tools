@@ -189,9 +189,9 @@ const ic=d=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}
 const LOGO=`<svg viewBox="80 95 840 1065" fill="currentColor" aria-hidden="true"><path d="${LZ}"/></svg>`;
 const tile=n=>`<span class="em" aria-hidden="true">${icon(n)}</span>`,ring=(n,p)=>`<span class="lz-ring" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="23"/>${p>0?`<circle class="p" cx="26" cy="26" r="23" stroke-dasharray="${(Math.min(1,p)*144.5).toFixed(1)} 200"/>`:''}</svg>${icon(n)}</span>`;
 const NOTE=app?'':'<p class="note" style="margin:6px 2px 10px">Notifications come only in the Android app.</p>';
-const SET=e=>({eve:e,theme:'bw',look:'auto',cat:'Loopy',show:true}),pick=a=>a[Math.floor(Math.random()*a.length)];
+const SET=e=>({eve:e,theme:'bw',look:'light',cat:'Loopy',show:true,mark:1}),pick=a=>a[Math.floor(Math.random()*a.length)];
 let S,tab,prev,seen=today();
-function cleanSet(q,out){q=q||{};if(q.eve===''||isTime(q.eve))out.eve=q.eve;if(THEMES[q.theme])out.theme=q.theme;if(['auto','light','dark'].includes(q.look))out.look=q.look;if(typeof q.cat==='string')out.cat=q.cat.slice(0,14);if(q.show===false)out.show=false}
+function cleanSet(q,out){q=q||{};if(q.eve===''||isTime(q.eve))out.eve=q.eve;if(THEMES[q.theme])out.theme=q.theme;if(q.look==='light'||q.look==='dark'||(q.look==='auto'&&q.mark))out.look=q.look;/* before 'mark', auto was the default and not a choice; the default is light now */if(typeof q.cat==='string')out.cat=q.cat.slice(0,14);if(q.show===false)out.show=false}
 function save(){let ok=true;try{localStorage.setItem(APP.key,JSON.stringify(S))}catch(e){ok=false;toast('Could not save. Phone storage may be full.')}
   if(app&&app.setReminders)app.setReminders(JSON.stringify(alarms()));return ok}
 let tt;function toast(m){$('#toast').textContent=m;clearTimeout(tt);tt=setTimeout(()=>$('#toast').textContent='',3500)}
@@ -218,7 +218,7 @@ function render(){const T=APP.tabs[tab]||['Settings','',vSettings];
 function go(t){say='';if(tab!=='settings')prev=tab;tab=t;render();scrollTo(0,0)}
 
 function vSettings(){const m=APP.remind;return`<h2 class="sec">Theme</h2><div class="themes">${Object.entries(THEMES).map(([k,x])=>`<button class="lz-card" data-theme="${k}" aria-pressed="${k===S.set.theme}"><i style="background:${k==='bw'?'linear-gradient(90deg,#17181a 50%,#fff 50%)':x[7]};color:${x[9]}">${k===S.set.theme&&k!=='bw'?TICK:''}</i>${x[0]}</button>`).join('')}</div>
-  <h2 class="sec">Look</h2><div class="lz-seg">${[['auto','Same as phone'],['light','Light'],['dark','Dark']].map(([k,l])=>`<button data-look="${k}" aria-pressed="${k===S.set.look}">${l}</button>`).join('')}</div>
+  <h2 class="sec">Look</h2><div class="lz-seg">${[['light','Light'],['dark','Dark'],['auto','Same as phone']].map(([k,l])=>`<button data-look="${k}" aria-pressed="${k===S.set.look}">${l}</button>`).join('')}</div>
   <h2 class="sec">Your cat</h2><label class="lz-card set"><span style="flex:none">Name</span><input class="lz-input" id="cn" maxlength="14" value="${esc(S.set.cat)}" autocomplete="off"></label>
   <label class="lz-card set"><span>Show the cat</span><input type="checkbox" class="lz-switch" id="cs" ${S.set.show?'checked':''}></label>
   ${m?`<h2 class="sec">Reminders</h2><label class="lz-card set"><span>${m[0]}<small>${m[1]}</small></span><input type="checkbox" class="lz-switch" id="eo" ${S.set.eve?'checked':''}></label><label class="lz-card set" ${S.set.eve?'':'hidden'} id="ew"><span style="flex:none">Time</span><input class="lz-input" id="et" type="time" value="${S.set.eve||m[2]}"></label>${NOTE}`:''}

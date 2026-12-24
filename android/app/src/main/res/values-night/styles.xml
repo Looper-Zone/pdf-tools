@@ -1,7 +1,7 @@
 <resources>
-  <color name="bg">#121314</color><color name="bar">#212325</color><color name="accent">#F3F3F3</color>
+  <color name="accent">#F3F3F3</color>
   <style name="App" parent="android:Theme.Material.NoActionBar">
     <item name="android:windowBackground">@drawable/splash</item><item name="android:statusBarColor">@color/bg</item><item name="android:navigationBarColor">@color/bar</item><item name="android:colorAccent">@color/accent</item>
-    <item name="android:windowLightStatusBar">false</item><item name="android:windowLightNavigationBar" xmlns:tools="http://schemas.android.com/tools" tools:targetApi="27">false</item>
+    <item name="android:windowLightStatusBar">true</item><item name="android:windowLightNavigationBar" xmlns:tools="http://schemas.android.com/tools" tools:targetApi="27">true</item>
   </style>
 </resources>
