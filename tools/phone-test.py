@@ -103,8 +103,9 @@ c = js('files.length'); ws.close(); sh(f'am force-stop {P}'); sh(f'am start -W -
 ok('old shared file is not opened again', not js("!!document.querySelector('#dlg[open]')")); js("go('files')"); time.sleep(1); shot('files')
 
 # a photo shared from another app while this one is open
-print(sh(f"am start -a android.intent.action.SEND -t image/jpeg --eu android.intent.extra.STREAM content://media/external/file/{uid('pic.jpg')} --grant-read-uri-permission {P}/.MainActivity"))
-ok('shared photo lands in Photos to PDF', has('.pg canvas'), js("document.body.innerText.slice(0,300)")); shot('sharedphoto')
+u = 'content://media/external/file/' + uid('pic.jpg')  # -d is there only because the test command passes on the right to read that address, not the one in the extra
+print(sh(f"am start -a android.intent.action.SEND -t image/jpeg -d {u} --eu android.intent.extra.STREAM {u} --grant-read-uri-permission {P}/.MainActivity"))
+ok('shared photo lands in Photos to PDF', has('.pg canvas'), js("document.querySelector('#toast').textContent")); shot('sharedphoto')
 sh('input keyevent 4'); ok('back button asks first', has('#lv')); shot('leave')
-log = sh(f"logcat -d | grep -E 'FATAL|AndroidRuntime|chromium.*(Uncaught|ERROR:CONSOLE)' | head -20"); ok('no crash or page error', not log, log)
+log = '\n'.join(x for x in adb('logcat', '-d').splitlines() if re.search(r'FATAL EXCEPTION|ERROR:CONSOLE|Uncaught', x)); ok('no crash or page error', not log, log)
 print('FAILED: ' + ', '.join(bad) if bad else 'ALL PASS'); sys.exit(bool(bad))
