@@ -1,0 +1,13 @@
+preview.html
+.gradle/
+build/
+*.jks
+*.keystore
+*.apk
+__pycache__/
+signing/
+engine/node_modules/
+engine/worker.txt
+engine/qpdf-patched.cjs
+android/app/src/main/assets/
+web/lib.js.map

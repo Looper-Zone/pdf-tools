@@ -1,0 +1,10 @@
+plugins { id 'com.android.application' version '8.7.3' }
+def ks = System.getenv('KEYSTORE_FILE')
+android {
+  namespace 'com.looperzone.pdftools'
+  compileSdk 34
+  defaultConfig { applicationId 'com.looperzone.pdftools'; minSdk 26; targetSdk 34; versionCode 1; versionName '1.0' }
+  signingConfigs { if (ks) { release { storeFile file(ks); storePassword System.getenv('KEYSTORE_PASSWORD'); keyAlias System.getenv('KEY_ALIAS') ?: 'looperzone'; keyPassword System.getenv('KEYSTORE_PASSWORD') } } }
+  buildTypes { release { minifyEnabled false; signingConfig ks ? signingConfigs.release : signingConfigs.debug } }
+  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}

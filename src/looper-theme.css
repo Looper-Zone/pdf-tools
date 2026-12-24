@@ -1,0 +1,53 @@
+/* LOOPER ZONE THEME v5. Use with cat.js and icons.js, unchanged, in every Looper Zone app.
+   1. Six themes, picked by the user in Settings. Black & white is the default. Look: auto, light or dark.
+   2. One accent colour at a time. Everything else is a soft shade of it.
+   3. Every control has a visible edge or a strong icon in light and dark.
+   4. The grey cat wears a hoodie with the LZ logo, in the theme colour.
+   5. Line icons only, no emoji. A ring around the icon shows progress.
+   6. Fonts: Fredoka for titles, Nunito for text. */
+:root{--bg:#121314;--card:#212325;--text:#f3f3f3;--muted:#b6b9bc;--acc:#f3f3f3;--on:#17181a;--ink:#f3f3f3;--idle:#434547;--line:#8b9095;--tint:#4b4c4e;--half:#686a6b;--stage:#3b4048;--danger:#ff9d94}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg);scroll-padding-bottom:140px}
+body{margin:0;background:var(--bg);color:var(--text);font:600 15px/1.4 Nunito,system-ui,sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
+b,strong{font-weight:800}h1,h2,p{margin:0}h1,h2{font-family:Fredoka,Nunito,sans-serif;font-weight:500}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--text);outline-offset:2px}
+svg.i{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;display:block}
+.lz-wrap{max-width:640px;margin:0 auto;padding:0 16px}
+.lz-icon{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}
+.lz-btn{min-height:46px;padding:8px 20px;border-radius:25px;background:var(--idle);font-weight:800}
+.lz-btn.main{background:var(--acc);color:var(--on)}
+.lz-btn.danger{color:var(--danger)}
+.lz-card{background:var(--card);border-radius:20px}
+.lz-input{width:100%;min-width:0;height:48px;padding:0 14px;border:2px solid var(--line);border-radius:16px;background:var(--card)}
+.lz-input::placeholder{color:var(--muted);opacity:1}
+.lz-input:focus{outline:0;border-color:var(--text)}
+.lz-check{appearance:none;width:30px;height:30px;border-radius:10px;border:2.5px solid var(--line);margin:0;flex:none;display:grid;place-items:center}
+.lz-check::before{content:"";width:7px;height:13px;border:solid var(--on);border-width:0 3.5px 3.5px 0;border-radius:1px;transform:translateY(-2px) rotate(43deg);opacity:0}
+.lz-check:checked{background:var(--acc);border-color:var(--ink)}.lz-check:checked::before{opacity:1}
+.lz-switch{appearance:none;width:54px;height:32px;border-radius:16px;border:2.5px solid var(--line);margin:0;flex:none;position:relative}
+.lz-switch::before{content:"";position:absolute;left:4px;top:3.5px;width:20px;height:20px;border-radius:50%;background:var(--line);transition:transform .15s}
+.lz-switch:checked{background:var(--acc);border-color:var(--ink)}.lz-switch:checked::before{background:var(--on);transform:translateX(21px)}
+.lz-bar{height:8px;border-radius:4px;background:var(--idle);overflow:hidden}
+.lz-bar i{display:block;height:100%;border-radius:4px;background:var(--ink);transition:width .3s}
+.lz-seg{display:flex;gap:4px;background:var(--card);border-radius:18px;padding:4px}
+.lz-seg button{flex:1;min-width:0;min-height:44px;border-radius:14px;font-size:14px}.lz-seg [aria-pressed=true]{background:var(--acc);color:var(--on);font-weight:800}
+.lz-dialog{width:100%;max-width:520px;max-height:92vh;overflow:auto;margin:auto auto 0;border:0;border-radius:26px 26px 0 0;padding:24px 20px calc(20px + env(safe-area-inset-bottom));background:var(--bg);color:var(--text)}
+.lz-dialog::backdrop{background:#0009}
+.lz-dialog h2{font-size:20px;margin-bottom:16px;overflow-wrap:anywhere}
+.lz-stage{position:relative;height:122px;border-radius:24px;overflow:hidden;background:var(--stage);display:flex;align-items:center;padding-left:20px}
+.lz-stage p{flex:1;min-width:0;position:relative}.lz-stage p b{display:block;font:500 26px/1.1 Fredoka,Nunito,sans-serif}.lz-stage p span{display:block;margin-top:4px;font-size:14px;line-height:1.25}
+.lz-stage button{flex:none;align-self:flex-end;width:132px;height:113px;margin:0 10px 3px 4px}.lz-stage svg{width:100%;height:100%;overflow:visible;display:block}.lz-stage.nocat{height:80px}
+.lz-ring{position:relative;width:46px;height:46px;flex:none;display:grid;place-items:center;color:var(--ink)}.lz-ring>svg:first-child{position:absolute;inset:0;transform:rotate(-90deg)}
+.lz-ring circle{fill:none;stroke:var(--idle);stroke-width:4.5}.lz-ring .p{stroke:var(--ink);stroke-linecap:round}.lz-ring .i{stroke-width:2}
+.cat{transform-box:fill-box;transform-origin:50% 100%;animation:breathe 2.8s ease-in-out infinite}
+.cat.m2{animation:jump .7s ease-in-out 6,breathe 2.8s ease-in-out 4.2s infinite}
+.squish .cat{animation:squish .45s,breathe 2.8s ease-in-out .45s infinite}.squish .cat.m2{animation:squish .45s,jump .7s ease-in-out .45s 6,breathe 2.8s ease-in-out 4.7s infinite}
+@keyframes breathe{50%{transform:scale(1.03,.97)}}@keyframes jump{0%,100%{transform:scale(1.05,.95)}50%{transform:translateY(-9px)}}@keyframes squish{40%{transform:scale(1.12,.86)}70%{transform:translateY(-10px)}}
+.lz-paper{position:absolute;top:-14px;width:8px;height:12px;border-radius:2px;animation:fall 2.4s linear 2 both}@keyframes fall{to{transform:translateY(210px) rotate(400deg)}}
+@media (min-width:640px){.lz-dialog{margin:auto;border-radius:26px}}
+@media (prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}.lz-paper{display:none}}
+/* iPhone zooms the page when a text box is smaller than 16px */
+@supports (-webkit-touch-callout:none){.lz-input{font-size:16px}}
