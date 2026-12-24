@@ -134,7 +134,7 @@ const grid=(items,word)=>`<div class="pgs">${items.map((it,i)=>`<button class="p
 const seg=(name,list,now)=>`<div class="lz-seg">${list.map(([k,l])=>`<button data-o="${name}:${k}" aria-pressed="${String(k)===String(now)}">${l}</button>`).join('')}</div>`;
 
 /* ---------- screens ---------- */
-const vTools=()=>stage(1,'Hi!','What do you need today?')+`<div class="tools">${Object.entries(TOOLS).map(([k,t])=>`<button class="lz-card" data-tool="${k}">${tile(t[2])}<b>${t[0]}</b><small>${t[1]}</small></button>`).join('')}</div><p class="note" style="margin:14px 2px">Everything works without internet. Your files never leave this phone.</p>`;
+const vTools=()=>stage(1,'Hi!','What do you need today?')+`<div class="tools">${Object.entries(TOOLS).map(([k,t])=>`<button class="lz-card" data-tool="${k}">${tile(t[2])}<b>${t[0]}</b><small>${t[1]}</small></button>`).join('')}</div><p class="note" style="margin:14px 2px">${TOUCH||app?'Everything works without internet. Your files never leave this phone.':'You can also drop a PDF or photos here. Everything works without internet, and your files never leave this computer.'}</p>`;
 const vFiles=()=>files.length?`<p class="note" style="margin:0 2px 12px">Kept only inside this app. If you remove the app, they go too. Save or share the ones you need.</p>${files.map(r=>row(r,'data-file')).join('')}`:stage(0,'Nothing yet',S.set.show?'Zzz... make a PDF to wake me.':'PDFs you make are kept here.')+`<div class="empty"><h2>PDFs you make are kept here</h2><p>Start with some photos, or pick a tool.</p><div class="act"><button class="lz-btn main" data-tool="photos">Photos to PDF</button><button class="lz-btn" data-go="tools">See all tools</button></div></div>`;
 const maxW=()=>Math.round(Math.min(640,innerWidth-32)*Math.min(2,devicePixelRatio||1));
 const VIEW={
@@ -224,4 +224,9 @@ view.addEventListener('click',e=>{if(e.target.id==='ps'){const i=$('#pw'),on=i.t
 boot();
 db('readonly',i=>i.getAll()).then(l=>{files=[...files,...l.filter(x=>!files.some(f=>f.id===x.id))].sort((a,b)=>b.at-a.at);if(tab==='files')render()}).catch(()=>{});
 if(app&&app.incoming)lzIncoming();
+/* computers: drop files anywhere on the page */
+function dropped(l){if(bz.open||dlg.open)return;const pic=l.filter(f=>/^image\//.test(f.type)),pdf=l.filter(f=>f.type===PDF||/\.pdf$/i.test(f.name));if(!pic.length&&!pdf.length)return toast('Drop a PDF or photos here.');
+  if(job&&job.tool==='photos'&&pic.length)return addTo(pic);if(job&&job.tool==='join'&&pdf.length)return addTo(pdf);if(job&&job.dirty)return toast('Finish or leave this first, then drop the file again.');
+  LEAVE();go('tools');pdf.length>1?start('join',pdf):pdf.length?useSheet(pdf[0]):start('photos',pic)}
+for(const t of['dragover','dragleave','drop'])addEventListener(t,e=>{if(!e.dataTransfer||!e.dataTransfer.types.includes('Files'))return;e.preventDefault();document.body.classList.toggle('drag',t==='dragover');if(t==='drop')dropped([...e.dataTransfer.files])});
 setTimeout(()=>engine().catch(()=>{}),1200);

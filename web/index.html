@@ -121,6 +121,7 @@ nav button{flex:1;height:52px;font-size:12.5px;color:var(--muted);display:grid;p
 .wheel span{display:block;height:44px;line-height:44px;text-align:center;font:500 20px/44px Fredoka,Nunito,sans-serif;color:var(--muted);scroll-snap-align:center;cursor:pointer}.wheel .on{color:var(--text);font-size:26px}
 .wm{display:flex;align-items:center;justify-content:space-between;margin:10px -6px 4px}.wm b{font:500 18px Fredoka,Nunito,sans-serif}.wm button:disabled{opacity:.35}
 .wd{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:16px}.wd small{text-align:center;color:var(--muted);font-size:12.5px;padding:4px 0}.wd button{height:42px;border-radius:14px;background:var(--card);padding:0}.wd button:disabled{background:none;color:var(--muted);cursor:default}.wd .now{box-shadow:inset 0 0 0 2px var(--line)}.wd [aria-pressed=true]{background:var(--acc);color:var(--on);font-weight:800;box-shadow:inset 0 0 0 2px var(--ink)}
+.inst{padding-bottom:12px}.inst .lz-card{display:flex;align-items:center;gap:12px;padding:10px 8px 10px 18px;font-size:14.5px;line-height:1.35}.inst span{flex:1}.inst .lz-btn{flex:none}
 .en{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:9px 14px 9px 10px;min-height:62px;margin-bottom:8px}.en>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.3}.en b{font-weight:800}.en small{display:block;color:var(--muted);font-size:13px}.en>.i{color:var(--muted);flex:none}
 .tools{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}.tools button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:13px 13px 14px;min-height:118px}.tools b{display:block;margin-top:10px;line-height:1.2}.tools small{display:block;color:var(--muted);font-size:13px;line-height:1.3;margin-top:3px}
 .pgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:9px;margin:12px 0 16px}
@@ -137,6 +138,7 @@ nav button{flex:1;height:52px;font-size:12.5px;color:var(--muted);display:grid;p
 #busy{text-align:center}#busy .lz-bar{margin:14px 0 18px}#busy b{font:500 20px Fredoka,Nunito,sans-serif}
 .lic{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.4 ui-monospace,monospace;max-height:55vh;overflow:auto;margin:0 0 14px}
 .pw{position:relative}.pw .lz-input{padding-right:80px}.pw button{position:absolute;right:4px;top:2px;min-height:44px;padding:0 14px;font-weight:800;font-size:14px}
+.drag main{outline:3px dashed var(--ink);outline-offset:6px;border-radius:24px}
 </style></head><body>
 <header class="lz-wrap"><div class="top"><button class="lz-icon" id="back" aria-label="Back" hidden><svg class="i" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div><h1 id="ttl"></h1><p id="sum" aria-live="polite"></p></div><button class="lz-icon" id="menu" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></div></header>
 <main class="lz-wrap" id="view"></main>
@@ -426,7 +428,7 @@ const grid=(items,word)=>`<div class="pgs">${items.map((it,i)=>`<button class="p
 const seg=(name,list,now)=>`<div class="lz-seg">${list.map(([k,l])=>`<button data-o="${name}:${k}" aria-pressed="${String(k)===String(now)}">${l}</button>`).join('')}</div>`;
 
 /* ---------- screens ---------- */
-const vTools=()=>stage(1,'Hi!','What do you need today?')+`<div class="tools">${Object.entries(TOOLS).map(([k,t])=>`<button class="lz-card" data-tool="${k}">${tile(t[2])}<b>${t[0]}</b><small>${t[1]}</small></button>`).join('')}</div><p class="note" style="margin:14px 2px">Everything works without internet. Your files never leave this phone.</p>`;
+const vTools=()=>stage(1,'Hi!','What do you need today?')+`<div class="tools">${Object.entries(TOOLS).map(([k,t])=>`<button class="lz-card" data-tool="${k}">${tile(t[2])}<b>${t[0]}</b><small>${t[1]}</small></button>`).join('')}</div><p class="note" style="margin:14px 2px">${TOUCH||app?'Everything works without internet. Your files never leave this phone.':'You can also drop a PDF or photos here. Everything works without internet, and your files never leave this computer.'}</p>`;
 const vFiles=()=>files.length?`<p class="note" style="margin:0 2px 12px">Kept only inside this app. If you remove the app, they go too. Save or share the ones you need.</p>${files.map(r=>row(r,'data-file')).join('')}`:stage(0,'Nothing yet',S.set.show?'Zzz... make a PDF to wake me.':'PDFs you make are kept here.')+`<div class="empty"><h2>PDFs you make are kept here</h2><p>Start with some photos, or pick a tool.</p><div class="act"><button class="lz-btn main" data-tool="photos">Photos to PDF</button><button class="lz-btn" data-go="tools">See all tools</button></div></div>`;
 const maxW=()=>Math.round(Math.min(640,innerWidth-32)*Math.min(2,devicePixelRatio||1));
 const VIEW={
@@ -516,5 +518,20 @@ view.addEventListener('click',e=>{if(e.target.id==='ps'){const i=$('#pw'),on=i.t
 boot();
 db('readonly',i=>i.getAll()).then(l=>{files=[...files,...l.filter(x=>!files.some(f=>f.id===x.id))].sort((a,b)=>b.at-a.at);if(tab==='files')render()}).catch(()=>{});
 if(app&&app.incoming)lzIncoming();
+/* computers: drop files anywhere on the page */
+function dropped(l){if(bz.open||dlg.open)return;const pic=l.filter(f=>/^image\//.test(f.type)),pdf=l.filter(f=>f.type===PDF||/\.pdf$/i.test(f.name));if(!pic.length&&!pdf.length)return toast('Drop a PDF or photos here.');
+  if(job&&job.tool==='photos'&&pic.length)return addTo(pic);if(job&&job.tool==='join'&&pdf.length)return addTo(pdf);if(job&&job.dirty)return toast('Finish or leave this first, then drop the file again.');
+  LEAVE();go('tools');pdf.length>1?start('join',pdf):pdf.length?useSheet(pdf[0]):start('photos',pic)}
+for(const t of['dragover','dragleave','drop'])addEventListener(t,e=>{if(!e.dataTransfer||!e.dataTransfer.types.includes('Files'))return;e.preventDefault();document.body.classList.toggle('drag',t==='dragover');if(t==='drop')dropped([...e.dataTransfer.files])});
 setTimeout(()=>engine().catch(()=>{}),1200);
+/* Looper Zone: on a computer, offers to install the web app (Chrome and Edge: one click, Safari: Add to Dock). Shared by all apps, needs nothing else.
+   Not shown in the Android app, on phones, once installed, or after the person closes it. */
+(()=>{const m=document.querySelector('link[rel=manifest]');if(!m||!matchMedia('(pointer: fine)').matches||matchMedia('(display-mode: standalone)').matches)return;
+const K='lz-install-'+location.pathname,put=()=>{try{localStorage.setItem(K,'no')}catch(e){}};try{if(localStorage.getItem(K))return}catch(e){}
+const ua=navigator.userAgent,safari=/Macintosh/.test(ua)&&/Version\/(1[7-9]|[2-9]\d)[\d.]* Safari/.test(ua)&&navigator.maxTouchPoints<2;let ask,box;
+function show(text,btn){if(box)return;box=document.createElement('div');box.className='lz-wrap inst';box.innerHTML='<div class="lz-card"><span></span><button class="lz-btn main" hidden>Install</button><button class="lz-icon" aria-label="Close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';box.querySelector('span').textContent=text;
+  const b=box.querySelector('.main');b.hidden=!btn;b.onclick=async()=>{ask.prompt();const c=await ask.userChoice;if(c&&c.outcome==='accepted')box.remove()};box.querySelector('.lz-icon').onclick=()=>{put();box.remove()};document.querySelector('header').after(box)}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;show('Keep this app on your computer. It opens in its own window, also without internet.',true)});
+addEventListener('appinstalled',()=>{if(box)box.remove()});
+if(safari)show('To keep this app on your Mac, open the File menu and choose Add to Dock.')})();
 </script></body></html>

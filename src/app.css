@@ -14,3 +14,4 @@
 #busy{text-align:center}#busy .lz-bar{margin:14px 0 18px}#busy b{font:500 20px Fredoka,Nunito,sans-serif}
 .lic{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.4 ui-monospace,monospace;max-height:55vh;overflow:auto;margin:0 0 14px}
 .pw{position:relative}.pw .lz-input{padding-right:80px}.pw button{position:absolute;right:4px;top:2px;min-height:44px;padding:0 14px;font-weight:800;font-size:14px}
+.drag main{outline:3px dashed var(--ink);outline-offset:6px;border-radius:24px}
