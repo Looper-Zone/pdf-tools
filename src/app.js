@@ -134,7 +134,7 @@ const grid=(items,word)=>`<div class="pgs">${items.map((it,i)=>`<button class="p
 const seg=(name,list,now)=>`<div class="lz-seg">${list.map(([k,l])=>`<button data-o="${name}:${k}" aria-pressed="${String(k)===String(now)}">${l}</button>`).join('')}</div>`;
 
 /* ---------- screens ---------- */
-const vTools=()=>stage(1,'Hi!','What do you need today?')+`<div class="tools">${Object.entries(TOOLS).map(([k,t])=>`<button class="lz-card" data-tool="${k}">${tile(t[2])}<b>${t[0]}</b><small>${t[1]}</small></button>`).join('')}</div><p class="note" style="margin:14px 2px">${TOUCH||app?'Everything works without internet. Your files never leave this phone.':'You can also drop a PDF or photos here. Everything works without internet, and your files never leave this computer.'}</p>`;
+const vTools=()=>stage(1,'Hi!','What do you need today?')+upCard()+`<div class="tools">${Object.entries(TOOLS).map(([k,t])=>`<button class="lz-card" data-tool="${k}">${tile(t[2])}<b>${t[0]}</b><small>${t[1]}</small></button>`).join('')}</div><p class="note" style="margin:14px 2px">${TOUCH||app?'Everything works without internet. Your files never leave this phone.':'You can also drop a PDF or photos here. Everything works without internet, and your files never leave this computer.'}</p>`;
 const vFiles=()=>files.length?`<p class="note" style="margin:0 2px 12px">Kept only inside this app. If you remove the app, they go too. Save or share the ones you need.</p>${files.map(r=>row(r,'data-file')).join('')}`:stage(0,'Nothing yet',S.set.show?'Zzz... make a PDF to wake me.':'PDFs you make are kept here.')+`<div class="empty"><h2>PDFs you make are kept here</h2><p>Start with some photos, or pick a tool.</p><div class="act"><button class="lz-btn main" data-tool="photos">Photos to PDF</button><button class="lz-btn" data-go="tools">See all tools</button></div></div>`;
 const maxW=()=>Math.round(Math.min(640,innerWidth-32)*Math.min(2,devicePixelRatio||1));
 const VIEW={
@@ -203,7 +203,7 @@ window.lzIncoming=async()=>{let l=[];try{l=JSON.parse(app.incoming()||'[]')}catc
   const got=await busy('Opening...',async step=>{const o=[];for(const x of l){const r=await fetch('in/'+x.n);if(!r.ok)throw fail('bad');o.push({name:x.name,type:x.type,blob:await r.blob()});await step(o.length,l.length)}return o});if(!got)return;
   const pic=got.filter(x=>/^image\//.test(x.type)),pdf=got.filter(x=>!/^image\//.test(x.type));pdf.length>1?start('join',pdf):pdf.length?useSheet(pdf[0]):start('photos',pic.map(x=>x.blob))};
 
-const APP={id:'pdf-tools',key:'lz-pdf-tools',name:'PDF Tools',version:'1.0',hold:'page',backup:false,lines:['Paper is my favourite bed.','No ads, only pages!'],after,
+const APP={id:'pdf-tools',key:'lz-pdf-tools',name:'PDF Tools',version:'1.1',hold:'page',backup:false,lines:['Paper is my favourite bed.','No ads, only pages!'],after,
   about:'<button class="lz-card set" data-lic style="width:100%;text-align:left"><span>Open source parts<small>Thank you to the people who make them</small></span></button>',
   tabs:{tools:['PDF Tools','Free, and works without internet',vTools],files:['My files','',vFiles],work:['','',vWork,true],look:['','',vWork,true]},
   add:()=>pickFile('pdf',l=>l.length>1?start('join',l):useSheet(l[0]),'many'),

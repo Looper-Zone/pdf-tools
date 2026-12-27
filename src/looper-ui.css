@@ -50,3 +50,5 @@ nav button{flex:1;height:52px;font-size:12.5px;color:var(--muted);display:grid;p
 .h{padding-left:12px}.st{align-items:center}
 .st small b{white-space:nowrap}
 .site{text-decoration:none;color:inherit}.set.site>svg{width:22px;height:22px}
+.up{display:flex;align-items:center;gap:6px;padding:10px 4px 10px 16px;margin-top:12px}.up span{flex:1;line-height:1.3}.up small{display:block;color:var(--muted);font-size:13px}.up a{text-decoration:none;display:grid;place-items:center;min-height:44px}
+.news{margin:0 0 18px;padding-left:20px;display:grid;gap:8px}
